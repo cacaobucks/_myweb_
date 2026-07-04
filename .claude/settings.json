@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(echo \"grep exit: $?\")",
+      "Bash(kill %1)",
+      "Bash(pkill -f \"http.server 3000\")",
+      "Read(//tmp/**)",
+      "Read(//private/tmp/**)",
+      "Bash('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --headless=new --disable-gpu --hide-scrollbars --window-size=1280,900 --screenshot=/tmp/cacao_intro.png 'http://localhost:3000/index.html#introduction')",
+      "Bash('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --headless=new --disable-gpu --hide-scrollbars --window-size=390,844 --screenshot=/tmp/cacao_intro_m.png 'http://localhost:3000/index.html#introduction')",
+      "Bash('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --headless=new --disable-gpu --hide-scrollbars --window-size=1280,900 --virtual-time-budget=2500 --screenshot=/tmp/cacao_intro2.png 'http://localhost:3000/index.html#introduction')",
+      "Bash('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --headless=new --disable-gpu --hide-scrollbars --window-size=390,844 --virtual-time-budget=2500 --screenshot=/tmp/cacao_intro2_m.png 'http://localhost:3000/index.html#introduction')",
+      "Bash(node --check js/script.js)",
+      "Bash(cd /Users/kaitomiyagawa/Downloads/cacaoweb *)",
+      "Bash(npx --no-install playwright --version)",
+      "Read(//Applications/**)",
+      "Bash(\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --headless --disable-gpu --window-size=1440,2600 --screenshot=/tmp/full.png --hide-scrollbars \"file://$\\(pwd\\)/index.html\")",
+      "Bash(\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --headless --disable-gpu --window-size=1440,1400 --screenshot=/tmp/test.png --hide-scrollbars --virtual-time-budget=1500 \"file://$\\(pwd\\)/_test.html\")"
+    ],
+    "additionalDirectories": [
+      "/private/tmp"
+    ]
+  }
+}
