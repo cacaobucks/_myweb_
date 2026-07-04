@@ -2,12 +2,12 @@
 
 # Cacao — Personal Introduction Website
 
-A refined single-page landing site built with zero external dependencies.
+A minimalist **black & white**, mobile-first single-page site with **full-page fade transitions**.
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![No Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen?style=flat-square)
+![Tailwind CDN](https://img.shields.io/badge/Tailwind-CDN-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white)
 
 ![preview](sample_images/readme.png)
 
@@ -18,6 +18,7 @@ A refined single-page landing site built with zero external dependencies.
 ## Table of Contents
 
 - [Page Structure](#page-structure)
+- [Navigation & Transitions](#navigation--transitions)
 - [Directory Layout](#directory-layout)
 - [Getting Started](#getting-started)
 - [Section Specs](#section-specs)
@@ -30,8 +31,8 @@ A refined single-page landing site built with zero external dependencies.
 
 | # | Section | Description |
 |:-:|---------|-------------|
-| 1 | **Top** | Hero view — text slides top→down, image slides bottom→up on load |
-| 2 | **Introduction** | Self-introduction card with EN / JA language toggle |
+| 1 | **Top** | Minimal typographic hero — white background, black text |
+| 2 | **Introduction** | Self-introduction with EN / JA toggle, portrait image to the right |
 | 3 | **My Hobby** | 3×2 bento-grid hobby showcase |
 | 4 | **Portfolio** | Stacked-card grid with fan-spread hover effect |
 | 5 | **Achievement** | Career & milestone timeline |
@@ -42,8 +43,8 @@ A refined single-page landing site built with zero external dependencies.
 
 | # | セクション | 概要 |
 |:-:|-----------|------|
-| 1 | **Top** | ファーストビュー。テキスト上→下・画像下→上スライドイン |
-| 2 | **Introduction** | 自己紹介文（英語 / 日本語 切替対応） |
+| 1 | **Top** | ミニマルなタイポグラフィのヒーロー（白背景・黒テキスト） |
+| 2 | **Introduction** | 自己紹介文（英語 / 日本語 切替対応）＋右側にポートレート画像 |
 | 3 | **My Hobby** | 趣味紹介（3×2 ベントグリッドレイアウト） |
 | 4 | **Portfolio** | 制作物一覧（スタックカードホバーエフェクト） |
 | 5 | **Achievement** | 経歴・実績タイムライン |
@@ -53,20 +54,57 @@ A refined single-page landing site built with zero external dependencies.
 
 ---
 
+## Navigation & Transitions
+
+The page **does not scroll vertically**. Each section is a full-screen panel stacked in
+the same place, and only one is shown at a time.
+
+- Scrolling / swiping / arrow keys move between sections.
+- On each move, the current screen **gradually fades to white**, an intermediate screen shows
+  **only the next section's title** (small black text on white), then the next section **emerges**.
+- You must accumulate a bit of scroll before the screen switches — a single small flick will not
+  advance it.
+- Sections taller than the viewport (e.g. My Hobby on mobile) scroll internally; the transition
+  only triggers once you reach the panel's top/bottom edge.
+
+Color scheme is strictly **black & white** for all UI (text, backgrounds, borders, icons);
+**photographs keep their original color**. The SNS icons retain their brand colors.
+
+<details>
+<summary>日本語で読む</summary>
+
+このサイトは**縦スクロールしません**。各セクションは同じ位置に重ねた全画面パネルで、
+常に 1 画面だけが表示されます。
+
+- スクロール / スワイプ / 矢印キーでセクションを移動します。
+- 移動時、現在の画面が**徐々に白くフェード**し、間に**次セクションのタイトルだけ**を表示する
+  中間画面（白背景・小さめの黒テキスト）を挟んでから、次の画面が**浮かび上がって**きます。
+- 画面が切り替わるには少しスクロールを重ねる必要があり、わずかな操作では切り替わりません。
+- ビューより縦に長いセクション（モバイルの My Hobby など）は内部スクロールし、パネルの端まで
+  到達してから遷移が発生します。
+
+UI（テキスト・背景・境界線・アイコン）は厳密に**モノクロ**、**写真は元の色のまま**です。
+SNS のアイコンはブランドカラーを維持しています。
+
+</details>
+
+---
+
 ## Directory Layout
 
 ```
-_myweb_/
-├── index.html                  # Main page (all sections)
+cacaoweb/
+├── index.html                  # Main page (all sections + transition curtain)
 ├── css/
 │   └── style.css               # All styles
 ├── js/
-│   └── script.js               # Language toggle & scroll animations
+│   └── script.js               # Full-page fade controller & language toggle
 ├── sample_images/
-│   ├── dish_cacao.png          # Hero section right-column image
+│   ├── mymymymymy.png          # Introduction: portrait (right column)
 │   ├── IMG_9048.jpg            # My Hobby: Golf
 │   ├── IMG_5807.jpg            # My Hobby: Sauna
 │   ├── IMG_7958.jpg            # My Hobby: Overseas travel
+│   ├── dish_cacao.png          # (unused — legacy hero image)
 │   └── readme.png              # README preview screenshot
 ├── documents/
 │   └── 設計書.md               # Design specification document
@@ -79,17 +117,18 @@ _myweb_/
 <summary>日本語で読む</summary>
 
 ```
-_myweb_/
-├── index.html                  # メインページ（全セクション）
+cacaoweb/
+├── index.html                  # メインページ（全セクション＋遷移カーテン）
 ├── css/
 │   └── style.css               # 全スタイル定義
 ├── js/
-│   └── script.js               # 言語切替・スクロールアニメーション
+│   └── script.js               # 全画面フェード制御・言語切替
 ├── sample_images/
-│   ├── dish_cacao.png          # トップページ右側の画像
+│   ├── mymymymymy.png          # Introduction 右カラムのポートレート画像
 │   ├── IMG_9048.jpg            # My Hobby: Golf 画像
 │   ├── IMG_5807.jpg            # My Hobby: Sauna 画像
 │   ├── IMG_7958.jpg            # My Hobby: Overseas travel 画像
+│   ├── dish_cacao.png          # （未使用 — 旧ヒーロー画像）
 │   └── readme.png              # README プレビュー画像
 ├── documents/
 │   └── 設計書.md               # WEBサイト設計仕様書
@@ -179,22 +218,22 @@ kill $(lsof -ti :3000)
 
 ### Top (Hero)
 
-- Left column: caption text `I'm Cacao`
-- Right column: `dish_cacao.png`
-- Text slides top→down on page load (`translateY(-60px)` → `0`)
-- Image slides bottom→up on page load (`translateY(60px)` → `0`)
+- White background, black text — minimal typographic layout
+- `Hello, I'm` label → `Cacao` name → `AI Consultant & Developer` role → animated `Scroll ↓` cue
+- No image or video
 
 ### Introduction
 
 - Defaults to English text
-- Clicking **"Translate into Japanese"** (bottom-right of card) switches to Japanese
-- Click again to revert — animated with a fade transition
+- Clicking **"Translate into Japanese"** switches to Japanese (fade transition); click again to revert
+- Portrait image (`sample_images/mymymymymy.png`) sits to the **right** of the text on desktop, and **stacks below** the text on mobile
+- No surrounding box/border
 
 ### My Hobby
 
-- 3-column × 2-row bento grid layout
+- 3-column × 2-row bento grid (→ 2 columns on tablet, 1 column on mobile)
 - Image cells scale to `1.06` on hover
-- Sauna text cell uses a dark background (`#2d2419`)
+- Sauna text cell uses a dark (black) background
 
 ```
 ┌─────────────┬───────────────┬─────────────┐
@@ -207,43 +246,42 @@ kill $(lsof -ti :3000)
 ### Portfolio
 
 - 2-column × 2-row grid (4 items total)
-- Each item renders 3 stacked cards
-- Hover spreads the stack in a fan-out animation
+- Each item renders 3 stacked cards; hover spreads the stack in a fan-out animation
 - Center label: `Coming Soon`
 
 ### Achievement
 
 - Timeline layout: year label on the left, content on the right
-- Current item highlighted in accent color (cacao brown `#6B4226`)
+- Current item highlighted in the accent color (black)
 
 ### My SNS
 
-| Platform | URL |
-|----------|-----|
-| X (Twitter) | https://x.com/cacaobucks |
-| Zenn | https://zenn.dev/cacao_devlog |
+| Platform | URL | Icon color |
+|----------|-----|-----------|
+| X (Twitter) | https://x.com/cacaobucks | Black |
+| Zenn | https://zenn.dev/cacao_devlog | `#3EA8FF` |
 
 <details>
 <summary>日本語で読む</summary>
 
 ### Top（ヒーロー）
 
-- 左カラムにテキスト `I'm Cacao` を表示
-- 右カラムに `dish_cacao.png` を表示
-- テキスト：ページ読み込み時に上から下へスライドイン（`translateY(-60px)` → `0`）
-- 画像：下から上へスライドイン（`translateY(60px)` → `0`）
+- 白背景・黒テキストのミニマルなタイポグラフィ構成
+- `Hello, I'm` ラベル → `Cacao` ネーム → `AI Consultant & Developer` 肩書き → アニメーションする `Scroll ↓` 表示
+- 画像・動画なし
 
 ### Introduction
 
 - デフォルトで英語テキストを表示
-- カード右下の **「Translate into Japanese」ボタン** をクリックすると日本語に切り替わる
-- 再クリックで英語に戻る（フェードトランジション付き）
+- **「Translate into Japanese」ボタン** をクリックすると日本語に切り替わる（フェード付き）。再クリックで英語に戻る
+- ポートレート画像（`sample_images/mymymymymy.png`）は PC ではテキストの**右**に配置、モバイルではテキストの**下**にスタック
+- 囲みのボックス（枠線）なし
 
 ### My Hobby
 
-- 3 列 × 2 行のベントグリッドレイアウト
+- 3 列 × 2 行のベントグリッド（タブレットで 2 列、モバイルで 1 列）
 - 画像セルにマウスオーバーで `scale(1.06)` の拡大エフェクト
-- Sauna テキストセルはダーク背景（`#2d2419`）
+- Sauna テキストセルはダーク（黒）背景
 
 ```
 [Golf 画像  ] [Golf テキスト ] [Sauna 画像 ]
@@ -253,21 +291,20 @@ kill $(lsof -ti :3000)
 ### Portfolio
 
 - 2 列 × 2 行のグリッド（計 4 アイテム）
-- 各アイテムは 3 枚のカードをスタック表示
-- マウスオーバーでカードが扇状に広がるホバーエフェクト
+- 各アイテムは 3 枚のカードをスタック表示。マウスオーバーで扇状に広がるホバーエフェクト
 - 各カードの中央に `Coming Soon` を表示
 
 ### Achievement
 
 - 左側に年表ラベル、右側に内容を配置するタイムライン形式
-- 「Currently（現在）」のアイテムはアクセントカラー（カカオブラウン `#6B4226`）でハイライト
+- 「Currently（現在）」のアイテムはアクセントカラー（黒）でハイライト
 
 ### My SNS
 
-| プラットフォーム | URL |
-|----------------|-----|
-| X（Twitter） | https://x.com/cacaobucks |
-| Zenn | https://zenn.dev/cacao_devlog |
+| プラットフォーム | URL | アイコン色 |
+|----------------|-----|-----------|
+| X（Twitter） | https://x.com/cacaobucks | 黒 |
+| Zenn | https://zenn.dev/cacao_devlog | `#3EA8FF` |
 
 </details>
 
@@ -278,11 +315,11 @@ kill $(lsof -ti :3000)
 | Layer | Detail |
 |-------|--------|
 | **HTML** | HTML5 semantic markup |
-| **CSS** | CSS3 · Custom Properties · Grid · Flexbox · Keyframe Animations |
-| **JavaScript** | Vanilla JS (ES2020) · `IntersectionObserver` API |
+| **CSS** | CSS3 · Custom Properties · Grid · Flexbox · Keyframe Animations · full-screen stacked panels |
+| **JavaScript** | Vanilla JS (ES2020) — custom full-page fade controller (wheel accumulation · touch · keyboard) + language toggle |
+| **Utility CSS** | Tailwind CSS via CDN — only for the responsive nav show/hide toggles |
 | **Font** | `-apple-system` (San Francisco on iOS / macOS) |
 | **Icons** | Inline SVG |
-| **Dependencies** | None — local server via `serve` or Python 3 |
 
 <details>
 <summary>日本語で読む</summary>
@@ -290,11 +327,11 @@ kill $(lsof -ti :3000)
 | 種別 | 内容 |
 |------|------|
 | **HTML** | HTML5 セマンティックマークアップ |
-| **CSS** | CSS3 / CSS Custom Properties / CSS Grid / Flexbox / Keyframe Animation |
-| **JavaScript** | Vanilla JS（ES2020）/ `IntersectionObserver` API |
+| **CSS** | CSS3 / Custom Properties / Grid / Flexbox / Keyframe Animation / 全画面スタックパネル |
+| **JavaScript** | Vanilla JS（ES2020）— 全画面フェード制御（スクロール蓄積・タッチ・キーボード）＋言語切替 |
+| **ユーティリティ CSS** | Tailwind CSS（CDN）— レスポンシブなナビ表示切替のみに使用 |
 | **フォント** | `-apple-system`（iOS / macOS の San Francisco フォント） |
 | **アイコン** | SVG インライン |
-| **外部依存** | なし（ローカルサーバーに `serve` または Python3 を使用） |
 
 </details>
 
@@ -302,12 +339,14 @@ kill $(lsof -ti :3000)
 
 ## Swapping Images
 
-### Hero image
+### Introduction portrait
 
-Replace `sample_images/dish_cacao.png` with a file of the same name, or update the `src` attribute in `index.html`:
+Replace `sample_images/mymymymymy.png` with a file of the same name, or update the `src` attribute in `index.html`:
 
 ```html
-<img class="hero__image" src="sample_images/dish_cacao.png" alt="...">
+<div class="intro__media">
+  <img src="sample_images/mymymymymy.png" alt="Cacao">
+</div>
 ```
 
 ### My Hobby images
@@ -325,12 +364,14 @@ To replace a `Coming Soon` card, add content inside `.card--1` within the releva
 <details>
 <summary>日本語で読む</summary>
 
-### トップページ画像の変更
+### Introduction ポートレート画像の変更
 
-`sample_images/dish_cacao.png` を同名の別ファイルに差し替えるか、`index.html` 内の `src` 属性を変更してください。
+`sample_images/mymymymymy.png` を同名の別ファイルに差し替えるか、`index.html` 内の `src` 属性を変更してください。
 
 ```html
-<img class="hero__image" src="sample_images/dish_cacao.png" alt="...">
+<div class="intro__media">
+  <img src="sample_images/mymymymymy.png" alt="Cacao">
+</div>
 ```
 
 ### My Hobby セクションの画像変更
