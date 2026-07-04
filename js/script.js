@@ -21,9 +21,6 @@ function initIntroToggle() {
     setTimeout(() => {
       isJapanese = !isJapanese;
       introText.textContent = isJapanese ? JA_TEXT : EN_TEXT;
-      translateBtn.querySelector('span')
-        ? (translateBtn.querySelector('span').textContent = isJapanese ? 'Translate into English' : 'Translate into Japanese')
-        : null;
 
       // Update button label text node (skip pure-whitespace nodes, preserve the SVG icon)
       const textNode = [...translateBtn.childNodes].find(
@@ -38,54 +35,11 @@ function initIntroToggle() {
   });
 }
 
-// ── Scroll reveal with IntersectionObserver ───────────────────
-function initScrollReveal() {
-  const revealEls = document.querySelectorAll('.reveal');
-  if (!revealEls.length) return;
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
-  );
-
-  revealEls.forEach((el) => observer.observe(el));
-}
-
-// ── Active nav link on scroll ──────────────────────────────────
-function initActiveNav() {
-  const sections  = document.querySelectorAll('section[id]');
-  const navLinks  = document.querySelectorAll('.nav__links a[data-section]');
-  if (!sections.length || !navLinks.length) return;
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          navLinks.forEach((link) => link.classList.remove('active'));
-          const activeLink = document.querySelector(`.nav__links a[data-section="${entry.target.id}"]`);
-          if (activeLink) activeLink.classList.add('active');
-        }
-      });
-    },
-    { threshold: 0.35 }
-  );
-
-  sections.forEach((section) => observer.observe(section));
-}
-
 // ── Fix translate button text node after render ────────────────
 function patchTranslateButtonLabel() {
   const btn = document.getElementById('translate-btn');
   if (!btn) return;
   const svg = btn.querySelector('svg');
-  // Ensure there's a trailing text node we can update later
   if (svg && !btn.lastChild.textContent.trim()) {
     btn.appendChild(document.createTextNode(' Translate into Japanese'));
   }
@@ -104,6 +58,7 @@ function initHamburgerMenu() {
     hamburger.setAttribute('aria-expanded', String(isOpen));
   });
 
+  // Close the dropdown after a link is tapped (navigation itself is handled by initFullpage)
   navLinks.querySelectorAll('a').forEach(link => {
     link.addEventListener('click', () => {
       nav.classList.remove('nav-open');
@@ -121,30 +76,143 @@ function initHamburgerMenu() {
   });
 }
 
-// ── Hide nav while hero is visible ────────────────────────────
-function initHeroNav() {
-  const nav  = document.getElementById('nav');
-  const hero = document.getElementById('top');
-  if (!nav || !hero) return;
+// ── Full-page fade transitions ────────────────────────────────
+// Sections are stacked full-screen panels. Moving between them does NOT scroll
+// the page vertically: instead the current panel fades to white (via the curtain,
+// which also shows only the next section's title), then the next panel emerges.
+function initFullpage() {
+  const panels       = [...document.querySelectorAll('.section')];
+  const curtain      = document.getElementById('curtain');
+  const curtainTitle = document.getElementById('curtain-title');
+  const nav          = document.getElementById('nav');
+  const navLinks     = [...document.querySelectorAll('.nav__links a[data-section]')];
+  if (panels.length < 2 || !curtain || !curtainTitle) return;
 
-  function updateNavStyle() {
-    nav.classList.toggle('nav--hidden', window.scrollY < hero.offsetHeight);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Curtain timing (ms): fade-to-white → swap underneath → hold title → reveal next.
+  const WHITEN_MS = 560;   // current screen has faded to white; safe to swap
+  const HOLD_MS   = 1700;  // how long the title screen stays before revealing
+  const UNLOCK_MS = 2300;  // input re-enabled after the reveal fade completes
+
+  // The user must accumulate this much scroll before the screen switches,
+  // so a single flick no longer advances — it takes a bit more scrolling.
+  const WHEEL_THRESHOLD = 450;  // accumulated |deltaY|
+  const ACCUM_DECAY_MS  = 400;  // pause longer than this and the accumulator resets
+  const TOUCH_THRESHOLD = 110;  // swipe distance (px) needed to advance
+
+  let index     = 0;
+  let animating = false;
+
+  function setActive(i) {
+    panels.forEach((p, idx) => {
+      const on = idx === i;
+      p.classList.toggle('section--active', on);
+      p.classList.toggle('visible', on);   // re-triggers the .reveal rise-in animation
+      if (on) p.scrollTop = 0;
+    });
+    if (nav) nav.classList.toggle('nav--hidden', i === 0);   // hidden only on the hero
+    const id = panels[i].id;
+    navLinks.forEach(l => l.classList.toggle('active', l.dataset.section === id));
   }
 
-  // Apply initial state without transition to avoid flash
-  nav.style.transition = 'none';
-  updateNavStyle();
-  requestAnimationFrame(() => requestAnimationFrame(() => { nav.style.transition = ''; }));
+  function go(next) {
+    if (animating || next < 0 || next >= panels.length || next === index) return;
+    animating = true;
 
-  window.addEventListener('scroll', updateNavStyle, { passive: true });
+    if (reduceMotion) {
+      setActive(next);
+      index = next;
+      animating = false;
+      return;
+    }
+
+    curtainTitle.textContent = panels[next].dataset.title || '';
+    curtain.classList.add('curtain--active');          // current screen gradually turns white
+
+    setTimeout(() => {                                 // swap panels while fully white
+      setActive(next);
+      index = next;
+    }, WHITEN_MS);
+
+    setTimeout(() => {                                 // reveal — next screen emerges
+      curtain.classList.remove('curtain--active');
+    }, HOLD_MS);
+
+    setTimeout(() => { animating = false; }, UNLOCK_MS);
+  }
+
+  // Does the active panel still have room to scroll internally in this direction?
+  function canScrollWithin(el, dir) {
+    if (el.scrollHeight <= el.clientHeight + 1) return false;
+    return dir > 0
+      ? el.scrollTop + el.clientHeight < el.scrollHeight - 1
+      : el.scrollTop > 1;
+  }
+
+  // Mouse wheel / trackpad — accumulate scroll and only switch past a threshold
+  let wheelAccum = 0;
+  let accumTimer = null;
+  window.addEventListener('wheel', (e) => {
+    const dir = e.deltaY > 0 ? 1 : -1;
+    if (canScrollWithin(panels[index], dir)) { wheelAccum = 0; return; }  // let tall content scroll natively
+    e.preventDefault();
+    if (animating) { wheelAccum = 0; return; }
+
+    // Reset when the scroll direction flips
+    if (wheelAccum !== 0 && Math.sign(e.deltaY) !== Math.sign(wheelAccum)) wheelAccum = 0;
+    wheelAccum += e.deltaY;
+
+    // Decay: if the user stops scrolling, the built-up amount fades away
+    clearTimeout(accumTimer);
+    accumTimer = setTimeout(() => { wheelAccum = 0; }, ACCUM_DECAY_MS);
+
+    if (Math.abs(wheelAccum) >= WHEEL_THRESHOLD) {
+      const d = wheelAccum > 0 ? 1 : -1;
+      wheelAccum = 0;
+      go(index + d);
+    }
+  }, { passive: false });
+
+  // Keyboard
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); go(index + 1); }
+    else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); go(index - 1); }
+  });
+
+  // Touch (swipe up = next, swipe down = previous)
+  let touchY = null;
+  window.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener('touchmove', (e) => {
+    if (touchY === null) return;
+    const dy  = touchY - e.touches[0].clientY;
+    const dir = dy > 0 ? 1 : -1;
+    if (canScrollWithin(panels[index], dir)) return;   // allow native scroll of tall content
+    if (Math.abs(dy) < TOUCH_THRESHOLD) return;
+    e.preventDefault();
+    touchY = null;
+    if (!animating) go(index + dir);
+  }, { passive: false });
+  window.addEventListener('touchend', () => { touchY = null; }, { passive: true });
+
+  // Nav links + logo jump directly to a section (still via the white transition)
+  navLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = panels.findIndex(p => p.id === link.dataset.section);
+      if (target >= 0) go(target);
+    });
+  });
+  const logo = document.querySelector('.nav__logo');
+  if (logo) logo.addEventListener('click', (e) => { e.preventDefault(); go(0); });
+
+  setActive(0);
 }
 
 // ── Boot ──────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   patchTranslateButtonLabel();
   initIntroToggle();
-  initScrollReveal();
-  initActiveNav();
   initHamburgerMenu();
-  initHeroNav();
+  initFullpage();
 });

@@ -4,11 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cacao — AI Consultant & Developer</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20260704">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = { corePlugins: { preflight: false } }</script>
 </head>
 <body>
+
+  <!-- ========== SECTION-TRANSITION CURTAIN ========== -->
+  <div class="curtain" id="curtain" aria-hidden="true">
+    <span class="curtain__title" id="curtain-title"></span>
+  </div>
 
   <!-- ========== NAVIGATION ========== -->
   <nav class="nav nav--hidden" id="nav">
@@ -30,27 +35,22 @@
   </nav>
 
   <!-- ========== 1. TOP ========== -->
-  <section class="section hero" id="top">
-    <div class="hero__video-bg">
-      <video autoplay muted loop playsinline>
-        <source src="cacaoweb.mp4" type="video/mp4">
-      </video>
-      <div class="hero__video-overlay"></div>
-    </div>
+  <section class="section hero section--active" id="top">
     <div class="hero__content">
       <div class="hero__text">
         <span class="hero__label">Hello, I'm</span>
         <h1 class="hero__name">Cacao</h1>
+        <span class="hero__scroll" aria-hidden="true">Scroll ↓</span>
       </div>
     </div>
   </section>
 
   <!-- ========== 2. INTRODUCTION ========== -->
-  <section class="section intro reveal" id="introduction">
+  <section class="section intro reveal" id="introduction" data-title="Introduction">
     <div class="section__inner">
-      <p class="section__eyebrow">02 — About me</p>
       <h2 class="section__title">Introduction</h2>
       <div class="intro__card">
+       <div class="intro__body">
         <p class="intro__text" id="intro-text">
           Thank you for visiting my website. I'm Cacao. I currently work as an AI consultant. In parallel, I develop projects on my own during my free time outside of work on weekdays and on weekends. 
           I became interested in jobs that utilize IT and AI technologies during my student days, and I have been continuously improving myself ever since. In graduate school, I conducted research on RAG, 
@@ -58,7 +58,7 @@
           growing through my main job and self-improvement.
         </p>
         <div class="intro__footer">
-          <button class="intro__translate-btn" id="translate-btn">
+          <button type="button" class="intro__translate-btn" id="translate-btn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"/>
               <line x1="2" y1="12" x2="22" y2="12"/>
@@ -67,14 +67,17 @@
             Translate into Japanese
           </button>
         </div>
+       </div>
+       <div class="intro__media">
+         <img src="sample_images/mymymymymy.png" alt="Cacao">
+       </div>
       </div>
     </div>
   </section>
 
   <!-- ========== 3. MY HOBBY ========== -->
-  <section class="section hobby reveal" id="hobby">
+  <section class="section hobby reveal" id="hobby" data-title="My Hobby">
     <div class="section__inner">
-      <p class="section__eyebrow">03 — Interests</p>
       <h2 class="section__title">My Hobby</h2>
       <div class="hobby__grid">
 
@@ -129,12 +132,51 @@
   </section>
 
   <!-- ========== 4. PORTFOLIO ========== -->
-  <section class="section portfolio reveal" id="portfolio">
+  <section class="section portfolio reveal" id="portfolio" data-title="Portfolio">
     <div class="section__inner">
-      <p class="section__eyebrow">04 — Works</p>
       <h2 class="section__title">Portfolio</h2>
       <p class="section__subtitle">Personal projects &amp; works</p>
       <div class="portfolio__grid">
+
+        <div class="portfolio__item">
+          <div class="card-stack">
+            <div class="card card--3"></div>
+            <div class="card card--2"></div>
+            <div class="card card--1">
+              <span class="card__label">Coming Soon</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="portfolio__item">
+          <div class="card-stack">
+            <div class="card card--3"></div>
+            <div class="card card--2"></div>
+            <div class="card card--1">
+              <span class="card__label">Coming Soon</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="portfolio__item">
+          <div class="card-stack">
+            <div class="card card--3"></div>
+            <div class="card card--2"></div>
+            <div class="card card--1">
+              <span class="card__label">Coming Soon</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="portfolio__item">
+          <div class="card-stack">
+            <div class="card card--3"></div>
+            <div class="card card--2"></div>
+            <div class="card card--1">
+              <span class="card__label">Coming Soon</span>
+            </div>
+          </div>
+        </div>
 
         <div class="portfolio__item">
           <div class="card-stack">
@@ -181,9 +223,8 @@
   </section>
 
   <!-- ========== 5. ACHIEVEMENT ========== -->
-  <section class="section achievement reveal" id="achievement">
+  <section class="section achievement reveal" id="achievement" data-title="Achievement">
     <div class="section__inner">
-      <p class="section__eyebrow">05 — Career</p>
       <h2 class="section__title">Achievement</h2>
       <div class="achievement__list">
 
@@ -236,9 +277,8 @@
   </section>
 
   <!-- ========== 6. MY SNS ========== -->
-  <section class="section sns reveal" id="sns">
+  <section class="section sns reveal" id="sns" data-title="My SNS">
     <div class="section__inner">
-      <p class="section__eyebrow">06 — Connect</p>
       <h2 class="section__title">My SNS</h2>
       <p class="section__subtitle">Find me on the internet</p>
       <div class="sns__grid">
@@ -269,14 +309,26 @@
           <span class="sns__arrow" aria-hidden="true">→</span>
         </a>
 
+        <a class="sns__card" href="https://www.instagram.com/cacaobucks/?hl=ja" target="_blank" rel="noopener noreferrer">
+          <div class="sns__icon sns__icon--instagram">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22" aria-hidden="true">
+              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+            </svg>
+          </div>
+          <div class="sns__info">
+            <h3 class="sns__name">Instagram</h3>
+            <p class="sns__handle">@cacaobucks</p>
+          </div>
+          <span class="sns__arrow" aria-hidden="true">→</span>
+        </a>
+
       </div>
+
+      <footer class="footer">
+        <p>© 2026 Cacao. All rights reserved.</p>
+      </footer>
     </div>
   </section>
-
-  <!-- ========== FOOTER ========== -->
-  <footer class="footer">
-    <p>© 2026 Cacao. All rights reserved.</p>
-  </footer>
 
   <script src="js/script.js"></script>
 </body>

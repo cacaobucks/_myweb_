@@ -9,12 +9,12 @@
 
 :root {
   --bg:           #ffffff;
-  --text:         #1a1a1a;
-  --text-muted:   #6b7280;
-  --accent:       #6B4226;
-  --surface:      #ffffff;
-  --surface-dark: #2d2419;
-  --border:       #e8e2da;
+  --text:         #111111;
+  --text-muted:   #666666;
+  --accent:       #000000;
+  --surface:      #f5f5f5;
+  --surface-dark: #000000;
+  --border:       #e5e5e5;
 
   --radius:    20px;
   --radius-lg: 28px;
@@ -27,9 +27,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
   font-size: 16px;
-  scroll-padding-top: 64px;
 }
 
 body {
@@ -37,7 +35,11 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.6;
-  overflow-x: hidden;
+  /* Full-page fade transitions take over — the document itself never scrolls */
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  position: relative;
 }
 
 img {
@@ -60,10 +62,7 @@ a {
   left: 0;
   right: 0;
   z-index: 200;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border);
+  background: var(--bg);
   transition: transform 0.4s var(--easing);
 }
 
@@ -135,14 +134,31 @@ a {
 /* ============================================================
    SECTION COMMON
    ============================================================ */
+/* Every section is a full-screen panel stacked in the same place.
+   Only the active one is visible; transitions happen via the white curtain. */
 .section {
-  padding: 100px 0;
+  position: fixed;
+  inset: 0;
+  display: grid;                 /* grid + margin:auto on the inner = scroll-safe centering */
+  overflow-y: auto;
+  background: var(--bg);
+  opacity: 0;
+  visibility: hidden;
+  z-index: 1;
+  transition: opacity 0.5s var(--easing);
+}
+
+.section--active {
+  opacity: 1;
+  visibility: visible;
+  z-index: 2;
 }
 
 .section__inner {
+  margin: auto;                  /* centers vertically & horizontally, stays scrollable when tall */
+  width: 100%;
   max-width: 1060px;
-  margin: 0 auto;
-  padding: 0 48px;
+  padding: 96px 48px;
 }
 
 .section__eyebrow {
@@ -190,36 +206,13 @@ a {
    HERO SECTION
    ============================================================ */
 .hero {
-  position: relative;
-  min-height: 100vh;
   display: flex;
   align-items: center;
-  padding: 0;
-  overflow: hidden;
-}
-
-/* Video background */
-.hero__video-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-}
-
-.hero__video-bg video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.hero__video-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  justify-content: center;
+  background: #ffffff;
 }
 
 .hero__content {
-  position: relative;
-  z-index: 1;
   max-width: 1160px;
   margin: 0 auto;
   padding: 0 48px;
@@ -240,39 +233,47 @@ a {
 .hero__label {
   display: block;
   font-family: var(--font);
-  font-size: 0.6875rem;
+  font-size: 0.625rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--text-muted);
   margin-bottom: 10px;
 }
 
 .hero__name {
   font-family: var(--font);
-  font-size: clamp(0.875rem, 1.6vw, 1.25rem);
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.hero__role {
+  font-family: var(--font);
+  font-size: clamp(0.75rem, 1.4vw, 0.875rem);
+  font-weight: 400;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  margin-top: 12px;
+}
+
+.hero__scroll {
+  display: inline-block;
+  margin-top: 40px;
+  font-family: var(--font);
+  font-size: 0.625rem;
   font-weight: 500;
-  color: #ffffff;
-  letter-spacing: 0.04em;
-  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  animation: heroScrollBob 1.8s var(--easing) infinite;
 }
 
-/* Image: slides in from bottom */
-.hero__image-wrap {
-  flex: 0 0 56%;
-  display: flex;
-  justify-content: flex-end;
-  opacity: 0;
-  transform: translateY(60px);
-  animation: slideUp 0.9s var(--easing) 0.5s forwards;
-}
-
-.hero__image {
-  width: 100%;
-  max-width: 580px;
-  border-radius: var(--radius-lg);
-  object-fit: contain;
-  filter: drop-shadow(0 20px 60px rgba(0, 0, 0, 0.18));
+@keyframes heroScrollBob {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50%      { transform: translateY(6px); opacity: 1; }
 }
 
 /* ============================================================
@@ -292,15 +293,32 @@ a {
    INTRODUCTION
    ============================================================ */
 .intro {
-  background: var(--surface);
+  background: var(--bg);
 }
 
 .intro__card {
   background: var(--bg);
-  border-radius: var(--radius-lg);
-  padding: 52px 56px 44px;
-  border: 1px solid var(--border);
-  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.04);
+  padding: 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 48px;
+}
+
+.intro__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Image sits to the right of the text */
+.intro__media {
+  flex: 0 0 40%;
+  max-width: 360px;
+}
+
+.intro__media img {
+  width: 100%;
+  border-radius: var(--radius);
+  object-fit: cover;
 }
 
 .intro__text {
@@ -442,13 +460,13 @@ a {
    PORTFOLIO — STACKED CARDS HOVER EFFECT
    ============================================================ */
 .portfolio {
-  background: var(--surface);
+  background: var(--bg);
 }
 
 .portfolio__grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 64px 80px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 56px 32px;
   justify-items: center;
 }
 
@@ -461,8 +479,8 @@ a {
 /* The stack container */
 .card-stack {
   position: relative;
-  width: 260px;
-  height: 340px;
+  width: 220px;
+  height: 288px;
   cursor: pointer;
 }
 
@@ -478,7 +496,7 @@ a {
 
 /* Back card */
 .card-stack .card--3 {
-  background: #d9d2c8;
+  background: #e6e6e6;
   transform: rotate(-8deg) translateY(8px);
   z-index: 1;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
@@ -486,7 +504,7 @@ a {
 
 /* Middle card */
 .card-stack .card--2 {
-  background: #ebe5dc;
+  background: #f0f0f0;
   transform: rotate(-4deg) translateY(4px);
   z-index: 2;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
@@ -631,14 +649,14 @@ a {
    MY SNS
    ============================================================ */
 .sns {
-  background: var(--surface);
+  background: var(--bg);
 }
 
 .sns__grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 20px;
-  max-width: 680px;
+  max-width: 1020px;
 }
 
 .sns__card {
@@ -675,6 +693,9 @@ a {
 
 .sns__icon--x    { background: #000000; }
 .sns__icon--zenn { background: #3EA8FF; }
+.sns__icon--instagram {
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);
+}
 
 .sns__info { flex: 1; }
 
@@ -714,6 +735,54 @@ a {
   color: var(--text-muted);
   border-top: 1px solid var(--border);
   letter-spacing: 0.02em;
+}
+
+/* ============================================================
+   SECTION-TRANSITION CURTAIN
+   ============================================================ */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.5s var(--easing), visibility 0.5s var(--easing);
+}
+
+/* Active: the current screen fades to white, showing only the next section's title */
+.curtain--active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.curtain__title {
+  font-family: var(--font);
+  font-size: clamp(0.875rem, 2.2vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  text-align: center;
+  padding: 0 24px;
+  transform: translateY(8px);
+  opacity: 0;
+  transition: transform 0.5s var(--easing), opacity 0.5s var(--easing);
+}
+
+.curtain--active .curtain__title {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain,
+  .curtain__title {
+    transition: none;
+  }
 }
 
 /* ============================================================
@@ -767,9 +836,7 @@ a {
   top: 64px;
   left: 0;
   right: 0;
-  background: rgba(255, 255, 255, 0.98);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  background: var(--bg);
   padding: 4px 20px 16px;
   gap: 0;
   border-bottom: 1px solid var(--border);
@@ -803,12 +870,8 @@ a {
   }
 
   /* Sections */
-  .section {
-    padding: 64px 0;
-  }
-
   .section__inner {
-    padding: 0 20px;
+    padding: 80px 20px;
   }
 
   /* Hero */
@@ -823,19 +886,18 @@ a {
     width: 100%;
   }
 
-  .hero__image-wrap {
-    flex: none;
-    width: 100%;
-    justify-content: center;
-  }
-
-  .hero__image {
-    max-width: 100%;
-  }
-
-  /* Introduction */
+  /* Introduction — stack image below the text */
   .intro__card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 28px;
     padding: 28px 20px 24px;
+  }
+
+  .intro__media {
+    flex: none;
+    max-width: 100%;
+    align-self: center;
   }
 
   /* Hobby — single column, auto row height */
@@ -912,6 +974,10 @@ a {
 
   .hobby__cell--image {
     height: 260px;
+  }
+
+  .portfolio__grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .sns__grid {
